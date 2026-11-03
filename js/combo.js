@@ -1,7 +1,7 @@
 
 
 /* =======================================================
-   CONGELADOS — Carta Clásica ($10.000) + Carta Premium ($15.000)
+   CONGELADOS — Carta Clásica ($12.000) + Carta Premium ($15.000)
 ======================================================= */
 
 const NUMERO_WHATSAPP = "5492996060776";
@@ -28,7 +28,7 @@ const hojasCong = [
 
 let congIndex = 0;
 
-const PRECIO_VIANDA_CONG = 10000;
+const PRECIO_VIANDA_CONG = 12000;
 
 const viandasCong = [
   {
