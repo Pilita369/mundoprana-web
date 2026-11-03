@@ -1,12 +1,12 @@
 
 
 /* =======================================================
-   CONGELADOS — Carta Clásica ($12.000) + Carta Premium ($15.000)
+   CONGELADOS — Carta de congelados ($12.000) + Carta Premium ($15.000)
 ======================================================= */
 
 const NUMERO_WHATSAPP = "5492996060776";
 
-/* ------------ CARTA CLÁSICA ------------ */
+/* ------------ CARTA DE CONGELADOS ------------ */
 const modalCong = document.getElementById("modalCong");
 const abrirCong = document.getElementById("btnCong");
 const cerrarCong = document.getElementById("cerrarCong");
@@ -151,7 +151,7 @@ function calcularTotalCong() {
 /* ------------ Enviar a WhatsApp ------------ */
 enviarCong.addEventListener("click", () => {
   if (enviarCong.disabled) return;
-  enviarPedidoWhatsApp("Carta Clásica", calcularTotalCong(), PRECIO_VIANDA_CONG);
+  enviarPedidoWhatsApp("Carta de congelados", calcularTotalCong(), PRECIO_VIANDA_CONG);
 });
 
 /* =======================================================
