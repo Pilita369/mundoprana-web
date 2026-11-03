@@ -1,5 +1,7 @@
 /* =======================================================
-   PEDIDO DE CONGELADOS — cálculo, formato y mensajes
+   PEDIDO DE CONGELADOS — precios, cálculo y mensajes
+   Única fuente de precios: lo que se muestra y lo que se
+   calcula sale de CARTAS.
    Todos los importes se manejan en centavos para evitar
    errores de redondeo. La seña es el 30% redondeado al
    centavo y el saldo es total - seña, así siempre suman
@@ -8,10 +10,11 @@
 
 const PEDIDO = (() => {
   const PORCENTAJE_SENA = 30;
+  const NUMERO_WHATSAPP = "5492996060776"; // +54 9 299 606-0776
 
   const CARTAS = {
-    clasica: { nombre: "Carta de congelados", precioCentavos: 12000 * 100 },
-    premium: { nombre: "Congelados Premium", precioCentavos: 17000 * 100 },
+    clasica: { nombre: "Carta de congelados", tituloMensaje: "CARTA DE CONGELADOS", precioCentavos: 12000 * 100 },
+    premium: { nombre: "Congelados Premium", tituloMensaje: "PREMIUM", precioCentavos: 17000 * 100 },
   };
 
   const DATOS_TRANSFERENCIA = {
@@ -72,42 +75,46 @@ const PEDIDO = (() => {
     });
   }
 
-  function detalleTexto(p) {
-    const bloques = p.grupos.map(g => {
-      const items = g.items.map(l => `- ${l.cantidad} × ${l.nombre}`).join("\n");
-      return `${g.nombre} (${formatearPesos(g.precioCentavos)} c/u):\n${items}\nSubtotal: ${formatearPesos(g.subtotalCentavos)}`;
-    });
+  function unidades(n) {
+    return `${n} ${n === 1 ? "vianda" : "viandas"}`;
+  }
 
-    const lineas = [bloques.join("\n\n"), ""];
-    if (p.descuento > 0) lineas.push(`Descuentos: -${formatearPesos(p.descuento)}`);
-    lineas.push(
-      `Total: ${formatearPesos(p.total)}`,
-      `Seña ${PORCENTAJE_SENA}% para confirmar: ${formatearPesos(p.sena)}`,
-      `Saldo restante ${100 - PORCENTAJE_SENA}%: ${formatearPesos(p.saldo)}`,
-      "Envío: a coordinar (no incluido en el total)",
-      "Estado: Pendiente de seña"
+  /* Texto plano, sin emojis ni símbolos especiales: algunos clientes
+     de WhatsApp los muestran como "�" cuando llegan por enlace. */
+  function detalleTexto(p) {
+    const bloques = p.grupos.map(g => [
+      CARTAS[g.carta].tituloMensaje,
+      ...g.items.map(l => `${l.cantidad} x ${l.nombre}`),
+      `Subtotal: ${formatearPesos(g.subtotalCentavos)}`,
+    ].join("\n"));
+
+    const totales = [`Cantidad total: ${unidades(p.cantidad)}`];
+    if (p.descuento > 0) totales.push(`Descuentos: -${formatearPesos(p.descuento)}`);
+    totales.push(
+      `Total del pedido: ${formatearPesos(p.total)}`,
+      `Seña para confirmar (${PORCENTAJE_SENA}%): ${formatearPesos(p.sena)}`,
+      `Saldo restante (${100 - PORCENTAJE_SENA}%): ${formatearPesos(p.saldo)}`
     );
-    return lineas.join("\n");
+
+    return [...bloques, totales.join("\n")].join("\n\n");
   }
 
   function mensajePedido(p) {
-    const t = DATOS_TRANSFERENCIA;
     return [
-      "Hola, quiero realizar un pedido de congelados 🍱",
+      "Hola, quiero realizar este pedido:",
       "",
       detalleTexto(p),
       "",
-      `Para confirmar voy a transferir la seña a ${t.banco} (alias ${t.alias}) y les envío el comprobante por acá.`,
-      "",
-      "📍 Mi ubicación/dirección (para revisar si aplica el envío sin cargo):",
-      "🕒 Horario en el que puedo recibir el pedido:",
+      "Envío a coordinar.",
+      "Mi dirección:",
+      "Horario en el que puedo recibir:",
     ].join("\n");
   }
 
   function mensajeConsulta(p) {
-    if (p.cantidad === 0) return "Hola, tengo una consulta sobre los congelados 🍱";
+    if (p.cantidad === 0) return "Hola, tengo una consulta sobre los congelados.";
     return [
-      "Hola, tengo una consulta sobre este pedido de congelados 🍱",
+      "Hola, tengo una consulta sobre este pedido:",
       "",
       detalleTexto(p),
       "",
@@ -115,14 +122,23 @@ const PEDIDO = (() => {
     ].join("\n");
   }
 
+  /* encodeURIComponent codifica en UTF-8 y convierte cada salto
+     de línea en %0A, así el mensaje llega con sus renglones. */
+  function enlaceWhatsApp(texto) {
+    return `https://api.whatsapp.com/send?phone=${NUMERO_WHATSAPP}&text=${encodeURIComponent(texto)}`;
+  }
+
   return {
     PORCENTAJE_SENA,
+    NUMERO_WHATSAPP,
     CARTAS,
     DATOS_TRANSFERENCIA,
     calcular,
     formatearPesos,
+    unidades,
     mensajePedido,
     mensajeConsulta,
+    enlaceWhatsApp,
   };
 })();
 

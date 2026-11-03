@@ -600,9 +600,49 @@ button, .btn, .btn-sobre-pilar {
   text-align: left;
 }
 
-.modal-cong__tabla input {
-  width: 65px;
-  padding: 0.3rem;
+.modal-cong__tabla td:last-child {
+  width: 1%;
+  white-space: nowrap;
+}
+
+/* Selector de cantidad − / + */
+.cantidad {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.cantidad__btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid #682288;
+  background: #fff;
+  color: #682288;
+  font-size: 1.25rem;
+  font-weight: bold;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.cantidad__btn:hover {
+  background: #f2ecfa;
+}
+
+.modal-cong__tabla .cantidad input {
+  width: 48px;
+  padding: 0.35rem 0.2rem;
+  text-align: center;
+  font-size: 1rem;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.modal-cong__tabla .cantidad input::-webkit-outer-spin-button,
+.modal-cong__tabla .cantidad input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .modal-cong__categoria th {
@@ -695,11 +735,13 @@ button, .btn, .btn-sobre-pilar {
 
 .pedido__grupo li,
 .pedido__fila,
+.pedido__total,
 .pedido__sena {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
   padding: 0.2rem 0;
+  margin: 0;
 }
 
 .pedido__grupo li span:last-child,
@@ -707,12 +749,32 @@ button, .btn, .btn-sobre-pilar {
   white-space: nowrap;
 }
 
-.pedido__fila--total {
+.pedido__fila--subtotal {
+  color: #2a5954;
   font-weight: bold;
-  font-size: 1.1rem;
+}
+
+.pedido__fila--cantidad {
+  font-weight: bold;
   border-top: 1px solid #e5d9f0;
   margin-top: 0.5rem;
-  padding-top: 0.5rem;
+  padding-top: 0.6rem;
+}
+
+.pedido__total {
+  align-items: center;
+  font-weight: bold;
+  font-size: 1.15rem;
+  color: #2a5954;
+  background: #e6f3f1;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  margin-top: 0.5rem;
+}
+
+.pedido__total strong {
+  font-size: 1.35rem;
+  white-space: nowrap;
 }
 
 .pedido__sena {
@@ -857,6 +919,67 @@ button, .btn, .btn-sobre-pilar {
 
 .btn-carta--secundario:hover {
   background-color: #f2ecfa;
+}
+
+.pedido__aviso-vacio {
+  color: #b00020;
+  font-weight: bold;
+}
+
+.pedido__link--vaciar {
+  color: #7a5a7f;
+  font-weight: normal;
+  font-size: 0.9rem;
+}
+
+/* Barra fija con cantidad y total, siempre visible al recorrer la lista */
+.pedido-barra {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: #682288;
+  color: #fff;
+  border-radius: 12px;
+  padding: 0.7rem 1rem;
+  margin: -1rem 0 0;
+  box-shadow: 0 -4px 14px rgba(0, 0, 0, 0.15);
+  z-index: 2;
+}
+
+.pedido-barra__info {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.pedido-barra__info,
+.pedido-barra__info span,
+.pedido-barra__info strong {
+  color: #fff;
+}
+
+.pedido-barra__info strong {
+  font-size: 1.2rem;
+}
+
+.pedido-barra__btn {
+  background: #fff;
+  color: #682288;
+  border: none;
+  border-radius: 20px;
+  padding: 0.55rem 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Con un modal abierto, la página de fondo no se desplaza */
+body.modal-abierto {
+  overflow: hidden;
 }
 
 @media (max-width: 580px) {

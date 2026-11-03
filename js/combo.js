@@ -2,11 +2,11 @@
 
 /* =======================================================
    CONGELADOS — Carta de congelados + Congelados Premium
-   Precios, seña y mensajes en js/pedido.js.
+   Precios, seña, mensajes y enlace de WhatsApp en js/pedido.js.
    Ambas cartas comparten un mismo pedido (pedidos mixtos).
 ======================================================= */
 
-const NUMERO_WHATSAPP = "5492996060776";
+const MAX_UNIDADES = 50;
 
 /* ------------ CARTA DE CONGELADOS ------------ */
 const modalCong = document.getElementById("modalCong");
@@ -65,60 +65,7 @@ const viandasCong = [
   },
 ];
 
-/* ------------ Generar tabla con categorías ------------ */
-function filaVianda(nombre, carta) {
-  const fila = document.createElement("tr");
-  fila.innerHTML = `
-    <td>${nombre}</td>
-    <td><input type="number" min="0" max="50" value="0" inputmode="numeric"
-               data-carta="${carta}" data-vianda="${nombre}" aria-label="Cantidad de ${nombre}"></td>
-  `;
-  return fila;
-}
-
-function generarTablaCategorizada(tbody, categorias) {
-  tbody.innerHTML = "";
-  categorias.forEach(cat => {
-    const filaCategoria = document.createElement("tr");
-    filaCategoria.className = "modal-cong__categoria";
-    filaCategoria.innerHTML = `<th colspan="2">${cat.categoria}</th>`;
-    tbody.appendChild(filaCategoria);
-
-    cat.items.forEach(nombre => tbody.appendChild(filaVianda(nombre, "clasica")));
-  });
-}
-generarTablaCategorizada(tablaCongBody, viandasCong);
-
-/* ------------ Abrir modal ------------ */
-function abrirModalCong() {
-  congIndex = 0;
-  congImg.src = hojasCong[0];
-  modalCongPremium?.classList.remove("activo");
-  modalCong.classList.add("activo");
-}
-abrirCong?.addEventListener("click", abrirModalCong);
-
-/* ------------ Cerrar modal ------------ */
-cerrarCong?.addEventListener("click", () => modalCong.classList.remove("activo"));
-modalCong?.addEventListener("click", e => {
-  if (e.target === modalCong) modalCong.classList.remove("activo");
-});
-
-/* ------------ Flechas ------------ */
-congNext?.addEventListener("click", () => {
-  congIndex = (congIndex + 1) % hojasCong.length;
-  congImg.src = hojasCong[congIndex];
-});
-
-congPrev?.addEventListener("click", () => {
-  congIndex = (congIndex - 1 + hojasCong.length) % hojasCong.length;
-  congImg.src = hojasCong[congIndex];
-});
-
-/* =======================================================
-   CONGELADOS PREMIUM
-======================================================= */
-
+/* ------------ CONGELADOS PREMIUM ------------ */
 const modalCongPremium = document.getElementById("modalCongPremium");
 const abrirCongPremium = document.getElementById("btnCongPremium");
 const cerrarCongPremium = document.getElementById("cerrarCongPremium");
@@ -131,18 +78,92 @@ const viandasPremium = [
   "Pollo Relleno",
 ];
 
-tablaCongPremiumBody.innerHTML = "";
-viandasPremium.forEach(nombre => tablaCongPremiumBody.appendChild(filaVianda(nombre, "premium")));
+/* =======================================================
+   TABLAS — cada vianda con botones − / + y cantidad en 0
+======================================================= */
+function filaVianda(nombre, carta) {
+  const fila = document.createElement("tr");
+  fila.innerHTML = `
+    <td>${nombre}</td>
+    <td>
+      <div class="cantidad">
+        <button type="button" class="cantidad__btn" data-paso="-1" aria-label="Quitar una ${nombre}">−</button>
+        <input type="number" min="0" max="${MAX_UNIDADES}" value="0" inputmode="numeric" autocomplete="off"
+               data-carta="${carta}" data-vianda="${nombre}" aria-label="Cantidad de ${nombre}">
+        <button type="button" class="cantidad__btn" data-paso="1" aria-label="Sumar una ${nombre}">+</button>
+      </div>
+    </td>
+  `;
+  return fila;
+}
+
+function generarTablaCategorizada(tbody, categorias, carta) {
+  tbody.innerHTML = "";
+  categorias.forEach(cat => {
+    const filaCategoria = document.createElement("tr");
+    filaCategoria.className = "modal-cong__categoria";
+    filaCategoria.innerHTML = `<th colspan="2">${cat.categoria}</th>`;
+    tbody.appendChild(filaCategoria);
+
+    cat.items.forEach(nombre => tbody.appendChild(filaVianda(nombre, carta)));
+  });
+}
+
+if (tablaCongBody) generarTablaCategorizada(tablaCongBody, viandasCong, "clasica");
+if (tablaCongPremiumBody) {
+  tablaCongPremiumBody.innerHTML = "";
+  viandasPremium.forEach(nombre => tablaCongPremiumBody.appendChild(filaVianda(nombre, "premium")));
+}
+
+/* =======================================================
+   ABRIR / CERRAR MODALES
+======================================================= */
+function abrirModal(modal) {
+  if (!modal) return;
+  [modalCong, modalCongPremium].forEach(m => m?.classList.remove("activo"));
+  modal.classList.add("activo");
+  modal.scrollTop = 0;
+  document.body.classList.add("modal-abierto");
+}
+
+function cerrarModal(modal) {
+  modal?.classList.remove("activo");
+  if (!document.querySelector(".modal-cong.activo")) document.body.classList.remove("modal-abierto");
+}
+
+function abrirModalCong() {
+  congIndex = 0;
+  if (congImg) congImg.src = hojasCong[0];
+  abrirModal(modalCong);
+}
 
 function abrirModalPremium() {
-  modalCong?.classList.remove("activo");
-  modalCongPremium.classList.add("activo");
+  abrirModal(modalCongPremium);
 }
+
+abrirCong?.addEventListener("click", abrirModalCong);
 abrirCongPremium?.addEventListener("click", abrirModalPremium);
 
-cerrarCongPremium?.addEventListener("click", () => modalCongPremium.classList.remove("activo"));
-modalCongPremium?.addEventListener("click", e => {
-  if (e.target === modalCongPremium) modalCongPremium.classList.remove("activo");
+cerrarCong?.addEventListener("click", () => cerrarModal(modalCong));
+cerrarCongPremium?.addEventListener("click", () => cerrarModal(modalCongPremium));
+
+[modalCong, modalCongPremium].forEach(m => m?.addEventListener("click", e => {
+  if (e.target === m) cerrarModal(m);
+}));
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") [modalCong, modalCongPremium].forEach(cerrarModal);
+});
+
+/* ------------ Flechas del carrusel ------------ */
+congNext?.addEventListener("click", () => {
+  congIndex = (congIndex + 1) % hojasCong.length;
+  congImg.src = hojasCong[congIndex];
+});
+
+congPrev?.addEventListener("click", () => {
+  congIndex = (congIndex - 1 + hojasCong.length) % hojasCong.length;
+  congImg.src = hojasCong[congIndex];
 });
 
 /* =======================================================
@@ -160,11 +181,17 @@ document.querySelectorAll("[data-precio-carta]").forEach(el => {
 const panelesPedido = document.querySelectorAll("[data-pedido-panel]");
 let pedidoPreparado = false;
 
+function cantidadValida(valor) {
+  const n = parseInt(valor, 10);
+  return Number.isFinite(n) ? Math.min(MAX_UNIDADES, Math.max(0, n)) : 0;
+}
+
 function leerPedido() {
-  const lineas = [...document.querySelectorAll("input[data-carta]")].map(inp => {
-    const cantidad = Math.min(50, Math.max(0, parseInt(inp.value, 10) || 0));
-    return { carta: inp.dataset.carta, nombre: inp.dataset.vianda, cantidad };
-  });
+  const lineas = [...document.querySelectorAll("input[data-carta]")].map(inp => ({
+    carta: inp.dataset.carta,
+    nombre: inp.dataset.vianda,
+    cantidad: cantidadValida(inp.value),
+  }));
   return PEDIDO.calcular(lineas);
 }
 
@@ -172,16 +199,16 @@ function htmlResumen(p) {
   const $ = PEDIDO.formatearPesos;
 
   if (p.cantidad === 0) {
-    return `<p class="pedido__vacio">Seleccioná tus viandas 👆 Podés combinar la Carta de congelados y Premium en un mismo pedido.</p>`;
+    return `<p class="pedido__vacio">Todavía no elegiste viandas. Usá los botones + para sumar. Podés combinar la Carta de congelados y Premium en un mismo pedido.</p>`;
   }
 
   const grupos = p.grupos.map(g => `
     <div class="pedido__grupo">
       <p class="pedido__grupo-titulo">${g.nombre} <span>${$(g.precioCentavos)} c/u</span></p>
       <ul>
-        ${g.items.map(l => `<li><span>${l.cantidad} × ${l.nombre}</span><span>${$(l.importeCentavos)}</span></li>`).join("")}
+        ${g.items.map(l => `<li><span>${l.cantidad} x ${l.nombre}</span><span>${$(l.importeCentavos)}</span></li>`).join("")}
       </ul>
-      <p class="pedido__fila"><span>Subtotal (${g.cantidad})</span><span>${$(g.subtotalCentavos)}</span></p>
+      <p class="pedido__fila pedido__fila--subtotal"><span>Subtotal ${g.nombre} (${PEDIDO.unidades(g.cantidad)})</span><span>${$(g.subtotalCentavos)}</span></p>
     </div>`).join("");
 
   const descuento = p.descuento > 0
@@ -191,17 +218,18 @@ function htmlResumen(p) {
   return `
     <h4 class="pedido__titulo">Resumen de tu pedido</h4>
     ${grupos}
+    <p class="pedido__fila pedido__fila--cantidad"><span>Cantidad total</span><span>${PEDIDO.unidades(p.cantidad)}</span></p>
     ${descuento}
-    <p class="pedido__fila pedido__fila--total"><span>Total final</span><span>${$(p.total)}</span></p>
-    <p class="pedido__sena"><span>Seña ${PEDIDO.PORCENTAJE_SENA}% para confirmar</span><strong>${$(p.sena)}</strong></p>
-    <p class="pedido__fila"><span>Saldo restante ${100 - PEDIDO.PORCENTAJE_SENA}%</span><span>${$(p.saldo)}</span></p>
+    <p class="pedido__total"><span>Total del pedido</span><strong>${$(p.total)}</strong></p>
+    <p class="pedido__sena"><span>Seña para confirmar (${PEDIDO.PORCENTAJE_SENA}%)</span><strong>${$(p.sena)}</strong></p>
+    <p class="pedido__fila"><span>Saldo restante (${100 - PEDIDO.PORCENTAJE_SENA}%)</span><span>${$(p.saldo)}</span></p>
     <p class="pedido__nota">🚚 Envío a coordinar: no está incluido en el total.</p>
     <p class="pedido__estado">Estado: <strong>Pendiente de seña</strong></p>`;
 }
 
-function htmlPanel(otraCarta) {
+function htmlPanel(carta) {
   const t = PEDIDO.DATOS_TRANSFERENCIA;
-  const sumar = otraCarta === "premium"
+  const sumar = carta === "clasica"
     ? `<button type="button" class="pedido__link" data-accion="ir-premium">+ Sumar viandas Premium a este pedido</button>`
     : `<button type="button" class="pedido__link" data-accion="ir-clasica">+ Sumar viandas de la Carta de congelados</button>`;
 
@@ -227,15 +255,30 @@ function htmlPanel(otraCarta) {
     <p class="pedido__confirmacion" data-pedido-confirmacion hidden>
       Abrimos WhatsApp con tu pedido para que lo envíes. Tu pedido queda <strong>Pendiente de seña</strong> hasta que confirmemos la recepción del pago.
     </p>
+    <p class="pedido__aviso-vacio" data-pedido-aviso hidden>Elegí al menos una vianda para enviar el pedido.</p>
 
     <div class="pedido__acciones">
       <button type="button" class="btn-carta" data-accion="enviar">Enviar pedido por WhatsApp</button>
       <button type="button" class="btn-carta btn-carta--secundario" data-accion="consultar">Consultar por WhatsApp</button>
-    </div>`;
+    </div>
+    <button type="button" class="pedido__link pedido__link--vaciar" data-accion="vaciar">Vaciar pedido</button>`;
+}
+
+function htmlBarra() {
+  return `
+    <p class="pedido-barra__info"><span data-barra-cantidad>0 viandas</span><strong data-barra-total>$0</strong></p>
+    <button type="button" class="pedido-barra__btn" data-accion="ver-resumen">Ver resumen</button>`;
 }
 
 panelesPedido.forEach(panel => {
-  panel.innerHTML = htmlPanel(panel.dataset.pedidoPanel === "premium" ? "clasica" : "premium");
+  const carta = panel.dataset.pedidoPanel;
+  panel.innerHTML = htmlPanel(carta);
+
+  const barra = document.createElement("div");
+  barra.className = "pedido-barra";
+  barra.dataset.pedidoBarra = carta;
+  barra.innerHTML = htmlBarra();
+  panel.closest(".modal-cong__box")?.appendChild(barra);
 });
 
 function actualizarPedido() {
@@ -245,21 +288,42 @@ function actualizarPedido() {
   panelesPedido.forEach(panel => {
     panel.querySelector("[data-pedido-resumen]").innerHTML = htmlResumen(p);
     panel.querySelector('[data-accion="enviar"]').disabled = !hayItems;
+    panel.querySelector('[data-accion="vaciar"]').hidden = !hayItems;
     panel.querySelector("[data-pedido-confirmacion]").hidden = !(pedidoPreparado && hayItems);
+    if (hayItems) panel.querySelector("[data-pedido-aviso]").hidden = true;
+  });
+
+  document.querySelectorAll("[data-pedido-barra]").forEach(barra => {
+    barra.querySelector("[data-barra-cantidad]").textContent = PEDIDO.unidades(p.cantidad);
+    barra.querySelector("[data-barra-total]").textContent = PEDIDO.formatearPesos(p.total);
   });
 
   return p;
+}
+
+function cambiarCantidad(input, valor) {
+  input.value = cantidadValida(valor);
+  actualizarPedido();
 }
 
 document.addEventListener("input", e => {
   if (e.target.matches("input[data-carta]")) actualizarPedido();
 });
 
+// Al salir del campo, normaliza valores vacíos, negativos o mayores al máximo
+document.addEventListener("change", e => {
+  if (e.target.matches("input[data-carta]")) cambiarCantidad(e.target, e.target.value);
+});
+
 /* ------------ WhatsApp: abre el mensaje, el cliente lo envía ------------ */
 function abrirWhatsApp(texto) {
-  const url = `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(texto)}`;
-  const ventana = window.open(url, "_blank", "noopener");
-  if (!ventana) location.href = url;
+  const url = PEDIDO.enlaceWhatsApp(texto);
+  const ventana = window.open(url, "_blank");
+  if (ventana) {
+    ventana.opener = null;
+  } else {
+    location.href = url;
+  }
 }
 
 /* ------------ Copiar alias / CBU ------------ */
@@ -282,6 +346,13 @@ function copiarTexto(texto) {
 }
 
 document.addEventListener("click", e => {
+  const paso = e.target.closest("[data-paso]");
+  if (paso) {
+    const input = paso.parentElement.querySelector("input[data-carta]");
+    cambiarCantidad(input, cantidadValida(input.value) + Number(paso.dataset.paso));
+    return;
+  }
+
   const copiar = e.target.closest("[data-copiar]");
   if (copiar) {
     copiarTexto(copiar.dataset.copiar)
@@ -303,11 +374,15 @@ document.addEventListener("click", e => {
 
   const accion = e.target.closest("[data-accion]");
   if (!accion) return;
+  const panel = accion.closest("[data-pedido-panel]");
 
   switch (accion.dataset.accion) {
     case "enviar": {
       const p = leerPedido();
-      if (p.cantidad === 0) return;
+      if (p.cantidad === 0) {
+        if (panel) panel.querySelector("[data-pedido-aviso]").hidden = false;
+        return;
+      }
       pedidoPreparado = true;
       actualizarPedido();
       abrirWhatsApp(PEDIDO.mensajePedido(p));
@@ -315,6 +390,16 @@ document.addEventListener("click", e => {
     }
     case "consultar":
       abrirWhatsApp(PEDIDO.mensajeConsulta(leerPedido()));
+      break;
+    case "vaciar":
+      document.querySelectorAll("input[data-carta]").forEach(inp => { inp.value = 0; });
+      pedidoPreparado = false;
+      actualizarPedido();
+      break;
+    case "ver-resumen":
+      accion.closest(".modal-cong__box")
+        ?.querySelector("[data-pedido-panel]")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
       break;
     case "ir-premium":
       abrirModalPremium();
