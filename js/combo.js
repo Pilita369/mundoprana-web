@@ -227,6 +227,79 @@ function htmlResumen(p) {
     <p class="pedido__estado">Estado: <strong>Pendiente de seña</strong></p>`;
 }
 
+/* ------------ Datos de entrega (mismos valores en ambas cartas) ------------ */
+const AYUDA_ENTREGA = {
+  direccion: { tipo: "input", ejemplo: "Ej.: Av. Argentina 1234", autocompletar: "street-address" },
+  referencias: { tipo: "input", ejemplo: "Ej.: Piso 2, depto. B. Portón verde", autocompletar: "off" },
+  barrio: { tipo: "input", ejemplo: "Ej.: Centro Oeste, Neuquén", autocompletar: "address-level2" },
+  horarios: { tipo: "textarea", ejemplo: "Ej.: Lunes a viernes de 18 a 21 h. Sábados de 10 a 13 h", autocompletar: "off" },
+};
+
+const ETIQUETAS_ENTREGA = {
+  direccion: "Dirección de entrega (calle y número)",
+  referencias: "Piso, departamento o referencias",
+  barrio: "Barrio y localidad",
+  horarios: "Horarios en los que podés recibir",
+};
+
+function htmlEntrega(carta) {
+  const campos = Object.entries(PEDIDO.CAMPOS_ENTREGA).map(([campo, def]) => {
+    const id = `${carta}-entrega-${campo}`;
+    const ayuda = AYUDA_ENTREGA[campo];
+    const atributos = `id="${id}" name="${campo}" data-entrega="${campo}" maxlength="${def.max}"
+      placeholder="${ayuda.ejemplo}" autocomplete="${ayuda.autocompletar}"
+      aria-describedby="${id}-error" ${def.obligatorio ? 'required aria-required="true"' : ""}`;
+    const control = ayuda.tipo === "textarea"
+      ? `<textarea ${atributos} rows="3"></textarea>`
+      : `<input type="text" ${atributos}>`;
+    return `
+      <div class="campo">
+        <label for="${id}">${ETIQUETAS_ENTREGA[campo]} <span class="campo__marca">${def.obligatorio ? "*" : "(opcional)"}</span></label>
+        ${control}
+        <p class="campo__error" id="${id}-error" data-error-entrega="${campo}" hidden></p>
+      </div>`;
+  }).join("");
+
+  return `
+    <fieldset class="entrega">
+      <legend>Datos de entrega</legend>
+      <p class="entrega__nota">El día y horario de entrega se confirman por WhatsApp. Revisamos tu dirección para confirmar si corresponde algún adicional de envío.</p>
+      ${campos}
+      <p class="entrega__obligatorios">* Campos obligatorios</p>
+    </fieldset>`;
+}
+
+function leerEntrega(panel) {
+  const entrega = {};
+  panel.querySelectorAll("[data-entrega]").forEach(c => { entrega[c.dataset.entrega] = c.value; });
+  return entrega;
+}
+
+function mostrarErrorEntrega(panel, campo, mensaje) {
+  const control = panel.querySelector(`[data-entrega="${campo}"]`);
+  const error = panel.querySelector(`[data-error-entrega="${campo}"]`);
+  control.setAttribute("aria-invalid", mensaje ? "true" : "false");
+  control.closest(".campo").classList.toggle("campo--error", Boolean(mensaje));
+  error.textContent = mensaje || "";
+  error.hidden = !mensaje;
+}
+
+/* Valida los obligatorios del panel; si falta alguno, muestra el aviso
+   junto a cada campo y lleva el foco al primero. No toca el pedido. */
+function validarEntregaPanel(panel) {
+  const errores = PEDIDO.validarEntrega(leerEntrega(panel));
+  Object.keys(PEDIDO.CAMPOS_ENTREGA).forEach(campo => mostrarErrorEntrega(panel, campo, errores[campo]));
+
+  const primero = Object.keys(PEDIDO.CAMPOS_ENTREGA).find(campo => errores[campo]);
+  if (primero) {
+    const control = panel.querySelector(`[data-entrega="${primero}"]`);
+    control.scrollIntoView({ behavior: "smooth", block: "center" });
+    control.focus({ preventScroll: true });
+    return false;
+  }
+  return true;
+}
+
 function htmlPanel(carta) {
   const t = PEDIDO.DATOS_TRANSFERENCIA;
   const sumar = carta === "clasica"
@@ -251,6 +324,8 @@ function htmlPanel(carta) {
         <button type="button" class="pedido__btn-copiar" data-copiar="${t.cbu}" data-etiqueta="Copiar CBU">Copiar CBU</button>
       </div>
     </div>
+
+    ${htmlEntrega(carta)}
 
     <p class="pedido__confirmacion" data-pedido-confirmacion hidden>
       Abrimos WhatsApp con tu pedido para que lo envíes. Tu pedido queda <strong>Pendiente de seña</strong> hasta que confirmemos la recepción del pago.
@@ -308,6 +383,20 @@ function cambiarCantidad(input, valor) {
 
 document.addEventListener("input", e => {
   if (e.target.matches("input[data-carta]")) actualizarPedido();
+
+  // Copia el dato de entrega a la otra carta y quita el aviso al corregirlo
+  if (e.target.matches("[data-entrega]")) {
+    const campo = e.target.dataset.entrega;
+    document.querySelectorAll(`[data-entrega="${campo}"]`).forEach(c => {
+      if (c !== e.target) c.value = e.target.value;
+    });
+    panelesPedido.forEach(panel => {
+      const error = panel.querySelector(`[data-error-entrega="${campo}"]`);
+      if (error && !error.hidden && !PEDIDO.validarEntrega(leerEntrega(panel))[campo]) {
+        mostrarErrorEntrega(panel, campo, "");
+      }
+    });
+  }
 });
 
 // Al salir del campo, normaliza valores vacíos, negativos o mayores al máximo
@@ -383,9 +472,10 @@ document.addEventListener("click", e => {
         if (panel) panel.querySelector("[data-pedido-aviso]").hidden = false;
         return;
       }
+      if (!panel || !validarEntregaPanel(panel)) return;
       pedidoPreparado = true;
       actualizarPedido();
-      abrirWhatsApp(PEDIDO.mensajePedido(p));
+      abrirWhatsApp(PEDIDO.mensajePedido(p, leerEntrega(panel)));
       break;
     }
     case "consultar":

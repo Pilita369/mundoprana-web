@@ -921,6 +921,91 @@ button, .btn, .btn-sobre-pilar {
   background-color: #f2ecfa;
 }
 
+/* Datos de entrega */
+.entrega {
+  border: 2px solid #e5d9f0;
+  border-radius: 12px;
+  padding: 1rem;
+  margin: 0 0 1rem;
+  min-width: 0;
+}
+
+.entrega legend {
+  font-weight: bold;
+  color: #682288;
+  padding: 0 0.4rem;
+  font-size: 1.05rem;
+}
+
+.entrega__nota {
+  font-size: 0.9rem;
+  color: #5a3d7a;
+  background: #f2ecfa;
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  margin: 0 0 0.9rem;
+}
+
+.campo {
+  margin-bottom: 0.9rem;
+}
+
+.campo label {
+  display: block;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 0.3rem;
+}
+
+.campo__marca {
+  font-weight: normal;
+  color: #7a5a7f;
+  font-size: 0.9rem;
+}
+
+.campo input,
+.campo textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 16px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #b9a6c9;
+  border-radius: 8px;
+  background: #fff;
+  color: #222;
+}
+
+.campo textarea {
+  resize: vertical;
+  min-height: 4.5rem;
+}
+
+.campo input:focus,
+.campo textarea:focus {
+  outline: 3px solid rgba(104, 34, 136, 0.25);
+  border-color: #682288;
+}
+
+.campo--error input,
+.campo--error textarea {
+  border-color: #b00020;
+  background: #fff6f7;
+}
+
+.campo__error {
+  color: #b00020;
+  font-weight: bold;
+  font-size: 0.9rem;
+  margin: 0.3rem 0 0;
+}
+
+.entrega__obligatorios {
+  font-size: 0.85rem;
+  color: #7a5a7f;
+  margin: 0;
+}
+
 .pedido__aviso-vacio {
   color: #b00020;
   font-weight: bold;

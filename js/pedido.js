@@ -99,15 +99,62 @@ const PEDIDO = (() => {
     return [...bloques, totales.join("\n")].join("\n\n");
   }
 
-  function mensajePedido(p) {
+  /* ------------ Datos de entrega ------------ */
+  const CAMPOS_ENTREGA = {
+    direccion: { etiqueta: "Dirección", obligatorio: true, max: 120 },
+    referencias: { etiqueta: "Piso, depto. o referencias", obligatorio: false, max: 200 },
+    barrio: { etiqueta: "Barrio y localidad", obligatorio: true, max: 120 },
+    horarios: { etiqueta: "Horarios para recibir", obligatorio: true, max: 300 },
+  };
+
+  // Recorta espacios y une varios renglones (p. ej. franjas horarias) con " / "
+  function limpiarTexto(valor, max) {
+    return String(valor || "")
+      .split(/\r?\n/)
+      .map(l => l.replace(/\s+/g, " ").trim())
+      .filter(Boolean)
+      .join(" / ")
+      .slice(0, max);
+  }
+
+  function normalizarEntrega(entrega = {}) {
+    const limpia = {};
+    for (const [campo, def] of Object.entries(CAMPOS_ENTREGA)) limpia[campo] = limpiarTexto(entrega[campo], def.max);
+    return limpia;
+  }
+
+  /* Devuelve { campo: mensaje } con los campos obligatorios que faltan,
+     en el orden en que aparecen en el formulario. */
+  function validarEntrega(entrega) {
+    const e = normalizarEntrega(entrega);
+    const errores = {};
+    if (!e.direccion) errores.direccion = "Ingresá la calle y el número.";
+    else if (!/\d/.test(e.direccion)) errores.direccion = "Agregá el número de la calle.";
+    if (!e.barrio) errores.barrio = "Ingresá el barrio y la localidad.";
+    if (!e.horarios) errores.horarios = "Indicá en qué horarios podés recibir el pedido.";
+    return errores;
+  }
+
+  function entregaTexto(entrega) {
+    const e = normalizarEntrega(entrega);
+    const lineas = ["DATOS DE ENTREGA", `${CAMPOS_ENTREGA.direccion.etiqueta}: ${e.direccion}`];
+    if (e.referencias) lineas.push(`${CAMPOS_ENTREGA.referencias.etiqueta}: ${e.referencias}`);
+    lineas.push(
+      `${CAMPOS_ENTREGA.barrio.etiqueta}: ${e.barrio}`,
+      `${CAMPOS_ENTREGA.horarios.etiqueta}: ${e.horarios}`
+    );
+    return lineas.join("\n");
+  }
+
+  function mensajePedido(p, entrega) {
     return [
       "Hola, quiero realizar este pedido:",
       "",
       detalleTexto(p),
       "",
+      entregaTexto(entrega),
+      "",
       "Envío a coordinar.",
-      "Mi dirección:",
-      "Horario en el que puedo recibir:",
     ].join("\n");
   }
 
@@ -136,6 +183,9 @@ const PEDIDO = (() => {
     calcular,
     formatearPesos,
     unidades,
+    CAMPOS_ENTREGA,
+    normalizarEntrega,
+    validarEntrega,
     mensajePedido,
     mensajeConsulta,
     enlaceWhatsApp,
