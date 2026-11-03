@@ -521,7 +521,7 @@ button, .btn, .btn-sobre-pilar {
   justify-content: center;
   align-items: flex-start;
   z-index: 5000;
-  padding-top: 3rem;
+  padding: 3rem 0;
   overflow-y: auto;
 }
 
@@ -585,8 +585,6 @@ button, .btn, .btn-sobre-pilar {
   background: #fff;
   padding: 1.5rem;
   border-radius: 12px;
-  max-height: 45vh;
-  overflow-y: auto;
 }
 
 /* Tabla */
@@ -651,6 +649,216 @@ button, .btn, .btn-sobre-pilar {
   margin-bottom: 0.5rem;
 }
 
+.modal-cong__aviso-sena {
+  font-weight: bold;
+  color: #682288;
+  margin-bottom: 0.75rem;
+}
+
+/* ------------ Pedido: resumen, seña y transferencia ------------ */
+.pedido {
+  border-top: 1px solid #e5d9f0;
+  padding-top: 1rem;
+  color: #333;
+}
+
+.pedido__titulo {
+  color: #682288;
+  margin-bottom: 0.75rem;
+}
+
+.pedido__vacio {
+  color: #5a3d7a;
+  font-weight: bold;
+}
+
+.pedido__grupo {
+  margin-bottom: 0.75rem;
+}
+
+.pedido__grupo-titulo {
+  font-weight: bold;
+  color: #2a5954;
+  margin-bottom: 0.25rem;
+}
+
+.pedido__grupo-titulo span {
+  font-weight: normal;
+  font-size: 0.9rem;
+}
+
+.pedido__grupo ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.25rem;
+}
+
+.pedido__grupo li,
+.pedido__fila,
+.pedido__sena {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.2rem 0;
+}
+
+.pedido__grupo li span:last-child,
+.pedido__fila span:last-child {
+  white-space: nowrap;
+}
+
+.pedido__fila--total {
+  font-weight: bold;
+  font-size: 1.1rem;
+  border-top: 1px solid #e5d9f0;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+}
+
+.pedido__sena {
+  align-items: center;
+  background: #682288;
+  color: #fff;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  margin: 0.5rem 0;
+  font-weight: bold;
+}
+
+.pedido__sena strong {
+  font-size: 1.35rem;
+  white-space: nowrap;
+}
+
+.pedido__nota {
+  font-size: 0.9rem;
+  color: #5a3d7a;
+  margin-top: 0.5rem;
+}
+
+.pedido__estado {
+  display: inline-block;
+  margin-top: 0.5rem;
+  background: #fff4d6;
+  color: #7a5a00;
+  border-radius: 20px;
+  padding: 0.3rem 0.9rem;
+  font-size: 0.9rem;
+}
+
+.pedido__link {
+  display: block;
+  background: none;
+  border: none;
+  color: #682288;
+  font-weight: bold;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0.75rem 0;
+  font-size: 0.95rem;
+  text-align: left;
+}
+
+.pedido__transferencia {
+  background: #f2ecfa;
+  border-radius: 12px;
+  padding: 1rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.pedido__texto-sena {
+  margin-bottom: 0.75rem;
+}
+
+.pedido__datos-titulo {
+  font-weight: bold;
+  color: #682288;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.5rem;
+}
+
+.pedido__datos {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.3rem 1rem;
+  margin: 0 0 0.75rem;
+}
+
+.pedido__datos dt {
+  font-weight: bold;
+}
+
+.pedido__datos dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.pedido__cbu {
+  font-family: monospace;
+  font-size: 1rem;
+}
+
+.pedido__copiar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pedido__btn-copiar {
+  background: #fff;
+  color: #682288;
+  border: 2px solid #682288;
+  border-radius: 20px;
+  padding: 0.45rem 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.pedido__btn-copiar.copiado {
+  background: #2a5954;
+  border-color: #2a5954;
+  color: #fff;
+}
+
+.pedido__confirmacion {
+  background: #e6f3f1;
+  color: #2a5954;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.pedido__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+}
+
+.pedido__acciones .btn-carta {
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  margin: 0.5rem 0;
+}
+
+.pedido__acciones .btn-carta:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-carta--secundario {
+  background-color: #fff;
+  color: #682288;
+  box-shadow: inset 0 0 0 2px #682288;
+}
+
+.btn-carta--secundario:hover {
+  background-color: #f2ecfa;
+}
+
 @media (max-width: 580px) {
   .modal-cong__box {
     padding: 1rem;
@@ -664,7 +872,11 @@ button, .btn, .btn-sobre-pilar {
   }
 
   .modal-cong__contenido {
-    max-height: 50vh;
+    padding: 1rem 0.25rem;
+  }
+
+  .pedido__acciones .btn-carta {
+    width: 100%;
   }
 }
 

@@ -115,7 +115,7 @@
   <div class="carta-card">
     <img src="./img/carta-congelados/1portadacongelados.webp" alt="Carta de congelados Mundo Prana">
     <h3>Carta de congelados</h3>
-    <p class="carta-card__precio">$12.000 c/u</p>
+    <p class="carta-card__precio" data-precio-carta="clasica">$12.000 c/u</p>
     <p>Carnes, pollo, bondiola y opciones vegetarianas.</p>
     <button class="btn-carta" id="btnCong">Ver carta completa</button>
   </div>
@@ -125,7 +125,7 @@
     <img src="./img/carta-congelados/3c.png" alt="Carta congelados línea premium Mundo Prana">
     <span class="carta-card__badge">Premium</span>
     <h3>Menús Congelados — Premium</h3>
-    <p class="carta-card__precio">$15.000 c/u</p>
+    <p class="carta-card__precio" data-precio-carta="premium">$17.000 c/u</p>
     <p>Nuestras preparaciones más elaboradas, línea premium.</p>
     <button class="btn-carta" id="btnCongPremium">Ver carta completa</button>
   </div>
@@ -162,7 +162,8 @@
     <div class="modal-cong__contenido">
 
       <h3>Armá tu pedido de viandas congeladas 🍱</h3>
-      <p class="modal-cong__precio">$12.000 c/u</p>
+      <p class="modal-cong__precio" data-precio-carta="clasica">$12.000 c/u</p>
+      <p class="modal-cong__aviso-sena">Para confirmar tu pedido solicitamos una seña del 30%</p>
       <p class="modal-cong__envio">🚚 Envío SIN CARGO en zona centro y oeste de Neuquén, desde 1 unidad, sujeto a revisión de dirección. Compartinos tu ubicación para analizar si hay algún costo adicional, y el horario en el que puedas recibir el pedido.</p>
 
       <!-- TABLA DE VIANDAS -->
@@ -173,10 +174,8 @@
         <tbody></tbody>
       </table>
 
-      <p class="modal-cong__total" id="totalCong">Seleccioná tus viandas 👇</p>
-      <p class="modal-cong__alerta" id="alertaCong"></p>
-
-      <button class="btn-carta" id="enviarCong">Enviar pedido por WhatsApp</button>
+      <!-- RESUMEN, SEÑA, TRANSFERENCIA Y WHATSAPP (js/combo.js) -->
+      <div class="pedido" data-pedido-panel="clasica"></div>
 
     </div>
 
@@ -200,7 +199,8 @@
     <div class="modal-cong__contenido">
 
       <h3>Armá tu pedido de la Línea Premium 🍱</h3>
-      <p class="modal-cong__precio">$15.000 c/u</p>
+      <p class="modal-cong__precio" data-precio-carta="premium">$17.000 c/u</p>
+      <p class="modal-cong__aviso-sena">Para confirmar tu pedido solicitamos una seña del 30%</p>
       <p class="modal-cong__envio">🚚 Envío SIN CARGO en zona centro y oeste de Neuquén, desde 1 unidad, sujeto a revisión de dirección. Compartinos tu ubicación para analizar si hay algún costo adicional, y el horario en el que puedas recibir el pedido.</p>
 
       <!-- TABLA DE PRODUCTOS PREMIUM -->
@@ -211,10 +211,8 @@
         <tbody></tbody>
       </table>
 
-      <p class="modal-cong__total" id="totalCongPremium">Seleccioná tus preparaciones 👇</p>
-      <p class="modal-cong__alerta" id="alertaCongPremium"></p>
-
-      <button class="btn-carta" id="enviarCongPremium">Enviar pedido por WhatsApp</button>
+      <!-- RESUMEN, SEÑA, TRANSFERENCIA Y WHATSAPP (js/combo.js) -->
+      <div class="pedido" data-pedido-panel="premium"></div>
 
     </div>
 
@@ -444,6 +442,7 @@ Nos vemos en las vueltas de la vida!
 
   <!-- Scripts -->
   <script src="./js/main.js"></script>
+  <script src="./js/pedido.js"></script>
   <script src="./js/combo.js"></script>
   <script src="./js/testimonios.js"></script>
 </body>
