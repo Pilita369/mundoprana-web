@@ -121,6 +121,10 @@ if (tablaCongPremiumBody) {
 function abrirModal(modal) {
   if (!modal) return;
   [modalCong, modalCongPremium].forEach(m => m?.classList.remove("activo"));
+  // Al cambiar o reabrir una carta se vuelve al paso 1; el pedido y los datos se conservan
+  document.querySelectorAll("[data-pedido-panel]").forEach(panel => {
+    if (panel.querySelector('[data-paso-pedido="confirmar"]')) volverAArmar(panel);
+  });
   modal.classList.add("activo");
   modal.scrollTop = 0;
   document.body.classList.add("modal-abierto");
@@ -179,7 +183,6 @@ document.querySelectorAll("[data-precio-carta]").forEach(el => {
    PEDIDO COMPARTIDO (Carta de congelados + Premium)
 ======================================================= */
 const panelesPedido = document.querySelectorAll("[data-pedido-panel]");
-let pedidoPreparado = false;
 
 function cantidadValida(valor) {
   const n = parseInt(valor, 10);
@@ -300,18 +303,45 @@ function validarEntregaPanel(panel) {
   return true;
 }
 
+/* Paso 1 (armar): viandas, datos de entrega y resumen. No incluye
+   datos bancarios: solo el aviso de que se piden al continuar. */
 function htmlPanel(carta) {
-  const t = PEDIDO.DATOS_TRANSFERENCIA;
   const sumar = carta === "clasica"
     ? `<button type="button" class="pedido__link" data-accion="ir-premium">+ Sumar viandas Premium a este pedido</button>`
     : `<button type="button" class="pedido__link" data-accion="ir-clasica">+ Sumar viandas de la Carta de congelados</button>`;
 
   return `
-    <div class="pedido__resumen" data-pedido-resumen aria-live="polite"></div>
-    ${sumar}
+    <div class="pedido__paso" data-paso-pedido="armar">
+      <div class="pedido__resumen" data-pedido-resumen aria-live="polite"></div>
+      ${sumar}
 
+      ${htmlEntrega(carta)}
+
+      <p class="pedido__aviso-transferencia">Para confirmar tu pedido solicitamos una seña del ${PEDIDO.PORCENTAJE_SENA}%. Al continuar te mostraremos los datos para transferir.</p>
+      <p class="pedido__aviso-vacio" data-pedido-aviso hidden>Elegí al menos una vianda para continuar.</p>
+
+      <div class="pedido__acciones">
+        <button type="button" class="btn-carta" data-accion="continuar">Continuar para confirmar pedido</button>
+        <button type="button" class="btn-carta btn-carta--secundario" data-accion="consultar">Consultar por WhatsApp</button>
+      </div>
+      <button type="button" class="pedido__link pedido__link--vaciar" data-accion="vaciar">Vaciar pedido</button>
+    </div>
+
+    <div class="pedido__paso pedido__confirmar" data-paso-pedido="confirmar" hidden></div>`;
+}
+
+/* Paso 2 (confirmar): se arma recién al presionar "Continuar". Hasta ese
+   momento los datos bancarios no están en la página ni se descargaron. */
+function htmlTransferencia(t) {
+  if (!t) {
+    return `
+      <div class="pedido__transferencia">
+        <p class="pedido__texto-sena">No pudimos cargar los datos para transferir. Enviá el pedido por WhatsApp y te los pasamos por ese medio.</p>
+      </div>`;
+  }
+  return `
     <div class="pedido__transferencia">
-      <p class="pedido__texto-sena">Para confirmar tu pedido, realizá una seña del ${PEDIDO.PORCENTAJE_SENA}% por transferencia y envianos el comprobante por WhatsApp. Si tenés alguna consulta, podés escribirnos antes de transferir.</p>
+      <p class="pedido__texto-sena">Transferí la seña y envianos el pedido por WhatsApp junto con el comprobante. Si tenés alguna consulta, podés escribirnos antes de transferir.</p>
       <p class="pedido__datos-titulo">Datos para transferir en ${t.moneda.toLowerCase()}</p>
       <dl class="pedido__datos">
         <dt>Banco</dt><dd>${t.banco}</dd>
@@ -323,20 +353,87 @@ function htmlPanel(carta) {
         <button type="button" class="pedido__btn-copiar" data-copiar="${t.alias}" data-etiqueta="Copiar alias">Copiar alias</button>
         <button type="button" class="pedido__btn-copiar" data-copiar="${t.cbu}" data-etiqueta="Copiar CBU">Copiar CBU</button>
       </div>
-    </div>
+    </div>`;
+}
 
-    ${htmlEntrega(carta)}
+function htmlConfirmar(t) {
+  return `
+    <h4 class="pedido__titulo" tabindex="-1" data-confirmar-titulo>Confirmá tu pedido</h4>
+    <p class="pedido__fila pedido__fila--cantidad"><span>Cantidad total</span><span data-confirmar="cantidad"></span></p>
+    <p class="pedido__fila"><span>Total del pedido</span><span data-confirmar="total"></span></p>
+    <p class="pedido__sena"><span>Seña a transferir (${PEDIDO.PORCENTAJE_SENA}%)</span><strong data-confirmar="sena"></strong></p>
+    <p class="pedido__fila"><span>Saldo restante (${100 - PEDIDO.PORCENTAJE_SENA}%)</span><span data-confirmar="saldo"></span></p>
+
+    ${htmlTransferencia(t)}
 
     <p class="pedido__confirmacion" data-pedido-confirmacion hidden>
       Abrimos WhatsApp con tu pedido para que lo envíes. Tu pedido queda <strong>Pendiente de seña</strong> hasta que confirmemos la recepción del pago.
     </p>
-    <p class="pedido__aviso-vacio" data-pedido-aviso hidden>Elegí al menos una vianda para enviar el pedido.</p>
 
     <div class="pedido__acciones">
       <button type="button" class="btn-carta" data-accion="enviar">Enviar pedido por WhatsApp</button>
       <button type="button" class="btn-carta btn-carta--secundario" data-accion="consultar">Consultar por WhatsApp</button>
     </div>
-    <button type="button" class="pedido__link pedido__link--vaciar" data-accion="vaciar">Vaciar pedido</button>`;
+    <p class="pedido__estado">Estado: <strong>Pendiente de seña</strong></p>
+    <button type="button" class="pedido__link" data-accion="volver">&larr; Volver y modificar el pedido</button>`;
+}
+
+function rellenarConfirmar(panel, p) {
+  const $ = PEDIDO.formatearPesos;
+  const valores = { cantidad: PEDIDO.unidades(p.cantidad), total: $(p.total), sena: $(p.sena), saldo: $(p.saldo) };
+  panel.querySelectorAll("[data-confirmar]").forEach(el => { el.textContent = valores[el.dataset.confirmar]; });
+}
+
+/* Se descarga una sola vez y solo después de presionar "Continuar". */
+let datosTransferencia = null;
+function cargarTransferencia() {
+  if (!datosTransferencia) {
+    datosTransferencia = fetch(PEDIDO.URL_TRANSFERENCIA, { cache: "no-cache" })
+      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+      .catch(() => {
+        datosTransferencia = null; // permite reintentar
+        return null;
+      });
+  }
+  return datosTransferencia;
+}
+
+function pasoActual(panel) {
+  return panel.querySelector('[data-paso-pedido="confirmar"]').hidden ? "armar" : "confirmar";
+}
+
+async function irAConfirmar(panel, boton) {
+  boton.disabled = true;
+  const etiqueta = boton.textContent;
+  boton.textContent = "Cargando...";
+  const t = await cargarTransferencia();
+  boton.disabled = false;
+  boton.textContent = etiqueta;
+
+  const confirmar = panel.querySelector('[data-paso-pedido="confirmar"]');
+  confirmar.innerHTML = htmlConfirmar(t);
+  rellenarConfirmar(panel, leerPedido());
+  panel.querySelector('[data-paso-pedido="armar"]').hidden = true;
+  confirmar.hidden = false;
+
+  const titulo = confirmar.querySelector("[data-confirmar-titulo]");
+  titulo.scrollIntoView({ behavior: "smooth", block: "start" });
+  titulo.focus({ preventScroll: true });
+}
+
+/* Vuelve al paso 1 sin tocar cantidades ni datos de entrega. Los datos
+   bancarios se sacan de la página. */
+function volverAArmar(panel, enfocar = false) {
+  const confirmar = panel.querySelector('[data-paso-pedido="confirmar"]');
+  if (confirmar.hidden) return;
+  confirmar.hidden = true;
+  confirmar.innerHTML = "";
+  panel.querySelector('[data-paso-pedido="armar"]').hidden = false;
+  if (enfocar) {
+    const boton = panel.querySelector('[data-accion="continuar"]');
+    boton.scrollIntoView({ behavior: "smooth", block: "center" });
+    boton.focus({ preventScroll: true });
+  }
 }
 
 function htmlBarra() {
@@ -362,10 +459,15 @@ function actualizarPedido() {
 
   panelesPedido.forEach(panel => {
     panel.querySelector("[data-pedido-resumen]").innerHTML = htmlResumen(p);
-    panel.querySelector('[data-accion="enviar"]').disabled = !hayItems;
     panel.querySelector('[data-accion="vaciar"]').hidden = !hayItems;
-    panel.querySelector("[data-pedido-confirmacion]").hidden = !(pedidoPreparado && hayItems);
     if (hayItems) panel.querySelector("[data-pedido-aviso]").hidden = true;
+
+    // Si cambian las cantidades durante la confirmación, se actualiza la seña;
+    // si el pedido queda vacío, se vuelve al paso 1.
+    if (pasoActual(panel) === "confirmar") {
+      if (hayItems) rellenarConfirmar(panel, p);
+      else volverAArmar(panel);
+    }
   });
 
   document.querySelectorAll("[data-pedido-barra]").forEach(barra => {
@@ -466,24 +568,39 @@ document.addEventListener("click", e => {
   const panel = accion.closest("[data-pedido-panel]");
 
   switch (accion.dataset.accion) {
-    case "enviar": {
-      const p = leerPedido();
-      if (p.cantidad === 0) {
-        if (panel) panel.querySelector("[data-pedido-aviso]").hidden = false;
+    case "continuar": {
+      if (!panel) return;
+      if (leerPedido().cantidad === 0) {
+        const aviso = panel.querySelector("[data-pedido-aviso]");
+        aviso.hidden = false;
+        aviso.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
       }
-      if (!panel || !validarEntregaPanel(panel)) return;
-      pedidoPreparado = true;
-      actualizarPedido();
-      abrirWhatsApp(PEDIDO.mensajePedido(p, leerEntrega(panel)));
+      if (!validarEntregaPanel(panel)) return;
+      irAConfirmar(panel, accion);
       break;
     }
+    case "enviar": {
+      if (!panel) return;
+      const p = leerPedido();
+      // Control de seguridad: el botón solo existe en el paso 2
+      if (p.cantidad === 0 || Object.keys(PEDIDO.validarEntrega(leerEntrega(panel))).length) {
+        volverAArmar(panel);
+        validarEntregaPanel(panel);
+        return;
+      }
+      abrirWhatsApp(PEDIDO.mensajePedido(p, leerEntrega(panel)));
+      panel.querySelector("[data-pedido-confirmacion]").hidden = false;
+      break;
+    }
+    case "volver":
+      if (panel) volverAArmar(panel, true);
+      break;
     case "consultar":
       abrirWhatsApp(PEDIDO.mensajeConsulta(leerPedido()));
       break;
     case "vaciar":
       document.querySelectorAll("input[data-carta]").forEach(inp => { inp.value = 0; });
-      pedidoPreparado = false;
       actualizarPedido();
       break;
     case "ver-resumen":

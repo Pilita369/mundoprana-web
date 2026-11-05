@@ -17,13 +17,11 @@ const PEDIDO = (() => {
     premium: { nombre: "Congelados Premium", tituloMensaje: "PREMIUM", precioCentavos: 17000 * 100 },
   };
 
-  const DATOS_TRANSFERENCIA = {
-    moneda: "Pesos",
-    banco: "Brubank",
-    titular: "Rocío del Pilar Alvarado Barrera",
-    alias: "mundoprana.nqn",
-    cbu: "1430001713026188890019",
-  };
+  /* Los datos de transferencia NO están en este archivo: se piden a
+     js/transferencia.json recién cuando la persona presiona
+     "Continuar para confirmar pedido". Ese archivo sigue siendo
+     público (cualquiera puede abrirlo), solo no se carga con la página. */
+  const URL_TRANSFERENCIA = "./js/transferencia.json?v=20261105-1";
 
   /* lineas: [{ carta: "clasica" | "premium", nombre, cantidad }]
      descuentoCentavos: descuentos o cupones ya validados (hoy 0). */
@@ -179,7 +177,7 @@ const PEDIDO = (() => {
     PORCENTAJE_SENA,
     NUMERO_WHATSAPP,
     CARTAS,
-    DATOS_TRANSFERENCIA,
+    URL_TRANSFERENCIA,
     calcular,
     formatearPesos,
     unidades,
