@@ -355,7 +355,7 @@ button, .btn, .btn-sobre-pilar {
 .frase {
   background:
     linear-gradient(rgba(255,255,255,0.80), rgba(255,255,255,0.80)),
-    url("../img/fondo-frase-destacada.png");
+    url("../img/fondo-frase-destacada.webp");
   background-size: cover;
   background-position: center;
   text-align: center;

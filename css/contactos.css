@@ -8,7 +8,7 @@ html, body {
 
 .hero-contacto {
   background: linear-gradient(rgba(72,120,80,0.55), rgba(129, 125, 125, 0.1)),
-              url("../img/fondos/fondo-frase-destacada.png");
+              url("../img/fondos/fondo-frase-destacada.webp");
   background-size: cover;
   background-position: center;
   text-align: center;

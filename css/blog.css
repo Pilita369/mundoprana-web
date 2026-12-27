@@ -21,7 +21,7 @@ html, body {
 .hero-blog {
   background:
     linear-gradient(rgba(72, 120, 80, 0.55), rgba(255, 255, 255, 0.10)),
-    url("../img/fondos/fondo-frase-destacada.png");
+    url("../img/fondos/fondo-frase-destacada.webp");
   background-size: cover;
   background-position: center;
   text-align: center;
