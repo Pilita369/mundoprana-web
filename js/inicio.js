@@ -33,7 +33,7 @@ const MENUS = {
 const CARTA = [
   { titulo: 'Carnes', precio: 12000, items: ['Cuadril a las hierbas', 'Carne desmechada a la criolla', 'Guiso de lentejas con carne', 'Wok de vegetales y carne'] },
   { titulo: 'Bondiola', precio: 12000, items: ['Bondiola braseada'] },
-  { titulo: 'Vegetariano', precio: 12000, items: ['Hamburguesas vegetarianas', 'Wok de vegetales', 'Tarta integral de acelga', 'Tarta integral de brócoli'] },
+  { titulo: 'Vegetariano y vegano', precio: 12000, items: ['Hamburguesas vegetarianas', 'Wok de vegetales', 'Tarta integral de acelga', 'Tarta integral de brócoli'] },
   { titulo: 'Pollo', precio: 12000, items: ['Pollo a las finas hierbas', 'Pollo a la criolla', 'Milanesa de pollo', 'Chop suey de pollo', 'Tarta integral de pollo primavera', 'Tarta integral de acelga y pollo'] },
   { titulo: 'Premium', precio: 17000, items: ['Vacío braseado', 'Matambre a la pizza', 'Pollo relleno'] }
 ];
@@ -44,8 +44,8 @@ const DETALLES = {
   'Guiso de lentejas con carne': 'Lentejas cocidas lentamente con carne vacuna y vegetales.',
   'Wok de vegetales y carne': 'Trozos de carne salteados con cebolla, morrón, zanahoria y zucchini, con salsa de soja.',
   'Bondiola braseada': 'Con puré de batatas y mix mediterráneo de vegetales asados.',
-  'Hamburguesas vegetarianas': 'Dos hamburguesas artesanales con mix mediterráneo de vegetales asados.',
-  'Wok de vegetales': 'Berenjena, cebolla, morrón, zanahoria y zucchini salteados con salsa de soja. Con arroz yamaní.',
+  'Hamburguesas vegetarianas': 'Dos hamburguesas artesanales con mix mediterráneo de vegetales asados. Son veganas.',
+  'Wok de vegetales': 'Berenjena, cebolla, morrón, zanahoria y zucchini salteados con salsa de soja. Con arroz yamaní. Es vegano.',
   'Tarta integral de acelga': 'Acelga, cebolla, huevo y mozzarella, en masa integral.',
   'Tarta integral de brócoli': 'Brócoli, cebolla, huevo y mozzarella, en masa integral.',
   'Pollo a las finas hierbas': 'Bife de pollo con mix mediterráneo de vegetales asados.',
